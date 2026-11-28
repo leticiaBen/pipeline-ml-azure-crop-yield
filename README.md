@@ -619,9 +619,111 @@ Détail du [`web/README.md`](web/README.md) : deux bugs n'ont été trouvés qu'
 dans un navigateur — une empreinte SRI fausse qui supprimait tous les graphiques, et un attribut
 `hidden` neutralisé par une règle `display: flex`.
 
-## 7. Requêtes KQL
+## 7. Observabilité
 
-<!-- À compléter : 3 requêtes + captures d'écran (inférences par heure, 5 fichiers les plus lents, répartition des erreurs) -->
+Un espace **Log Analytics** `log-cropyield`, plafonné à **0,2 Go/jour**, et une ressource
+**Application Insights** `appi-cropyield` adossée à cet espace — tous deux créés explicitement
+dans le groupe du projet. Sans cela, la CLI crée son propre espace, sans plafond, éventuellement
+hors du groupe, qui survivrait à sa suppression.
+
+Consommation réelle : 8,6 Mo le jour de la mise au point, 0,1 Mo les jours suivants. Le plafond
+n'a jamais été approché.
+
+### Les deux métriques personnalisées
+
+Émises par l'API via la distribution Azure Monitor OpenTelemetry :
+
+| Métrique | Relevé |
+|---|---|
+| `inferences_total` | compteur, **80 inférences** servies |
+| `model_latency_ms` | histogramme de la latence du modèle |
+
+### Les trois requêtes KQL
+
+Détail et variantes dans [`docs/kql.md`](docs/kql.md).
+
+**1. Inférences par heure**
+
+```kusto
+customMetrics
+| where name == "inferences_total"
+| summarize inferences = sum(valueSum) by heure = bin(timestamp, 1h)
+| order by heure asc
+```
+
+```
+2026-11-24 22:00        1
+2026-11-25 12:00        2
+2026-11-25 13:00       26
+2026-11-25 14:00       51
+```
+
+**2. Les 5 fichiers les plus lents**
+
+```kusto
+traces
+| where cloud_RoleName == "func-cropyield"
+| where message startswith "worker: " and message has "traite"
+| parse message with "worker: " fichier:string " traite, " lignes:int " lignes en " duree:real " ms"
+| summarize duree_ms = max(duree), lignes = max(lignes) by fichier
+| top 5 by duree_ms desc
+```
+
+```
+batch_002.csv      509 ms   25 lignes
+batch_003.csv      434 ms   25 lignes
+batch_004.csv      391 ms   25 lignes
+```
+
+**3. Répartition des codes HTTP**
+
+```kusto
+requests
+| summarize appels = count() by code = tostring(resultCode), operation = name
+| order by appels desc
+```
+
+```
+200  GET /health       970
+200  POST /predict      27
+200  recent             20
+  0  worker             14
+422  POST /predict      13     <- les fichiers empoisonnés
+200  GET /version       10
+  0  dispatcher          7
+404  GET /favicon.ico    1
+```
+
+Les **13 réponses 422** sont le chemin empoisonné rendu visible : la validation Pydantic refuse
+la pluviométrie négative, le worker réessaie, puis le message part en file `-poison`.
+
+### L'alerte
+
+| | |
+|---|---|
+| Nom | `alerte-erreurs-pipeline` |
+| Type | alerte de journal, évaluée toutes les **15 min** |
+| Condition | `Count > 3` sur la table `exceptions`, fenêtre de 15 min |
+| Sévérité | 2 |
+| Action | groupe `ag-cropyield`, notification par e-mail |
+
+Le seuil de 3 n'est pas arbitraire : **un fichier empoisonné produit 5 exceptions**, le worker
+réessayant 5 fois avant la file `-poison`. L'alerte a donc été déclenchée volontairement en
+déposant `poison_alerte.csv` dans `input/` — par le chemin d'échec prévu du projet, sans artifice.
+Relevé au moment du déclenchement : **7 exceptions** sur la fenêtre de 15 minutes, et la cause
+exacte dans les détails :
+
+```
+ValueError: poison_alerte.csv ligne 1 refusee par l'API (422)
+```
+
+> **Piège de la CLI, à connaître** : `az monitor app-insights query` applique un `--offset` de
+> **1 heure par défaut**, qui s'intersecte avec le filtre temporel de la requête. Un `ago(5d)`
+> dans le KQL ne sert à rien sans `--offset 5d` : la commande renvoie zéro ligne et laisse croire
+> qu'aucune télémétrie n'est collectée. Cela m'a fait conclure à tort, pendant un moment, que les
+> métriques personnalisées n'arrivaient pas.
+
+<!-- À compléter : captures d'écran des 3 requêtes dans le portail Application Insights -->
 
 ## 8. Restrictions Azure for Students rencontrées
 

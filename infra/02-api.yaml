@@ -45,6 +45,10 @@ properties:
             value: "1.0.0"
           - name: PORT
             value: "8000"
+          # Nomme l'API dans Application Insights. Sans lui, elle apparait
+          # sous « unknown_service:python » dans les requetes KQL.
+          - name: OTEL_SERVICE_NAME
+            value: api-cropyield
         probes:
           # Le modele met environ 1,5 s a se charger au demarrage. Une sonde
           # readiness trop impatiente redemarrerait le conteneur en boucle :

@@ -24,13 +24,14 @@ Une ligne par séance de travail. Les durées sont à ajuster par chaque membre.
 | 25/11/2026 | leticiaBen | Correction : `deploy.yml` n'avait pas de `checkout` | 0h10 | — |
 | 25/11/2026 | leticiaBen | Section 4.4 : agrégat par culture dans Cosmos, page du tableau de bord, dépôt dans `$web`, vérification dans un navigateur | 1h10 | Empreinte SRI fausse, et `hidden` neutralisé par `display: flex` |
 | 25/11/2026 | leticiaBen | `deploy.yml` : job de décision, les commits de documentation ne déclenchent plus d'approbation | 0h20 | — |
+| 28/11/2026 | leticiaBen | Section 4.5 : groupe d'actions, alerte sur les exceptions, déclenchement volontaire, 3 requêtes KQL éprouvées | 1h00 | `--offset` par défaut d'une heure sur `az monitor app-insights query` |
 | 24/11/2026 | leticiaBen | Changement de sujet : passage de la classification de commentaires YouTube à la prédiction du rendement agricole. Lecture de l'énoncé, recadrage du dépôt, passage en public, renommage, environnement `production`, correction du `.gitignore`, réécriture des README | 0h45 | `.gitignore` ignorait `*.joblib`, ce qui empêchait de commiter le modèle versionné attendu par le livrable L1 |
 
 ## Total par membre
 
 | Membre | Total |
 |---|---|
-| leticiaBen | 14h30 |
+| leticiaBen | 15h30 |
 | NourMontacer01 | — |
 | Essid01 | — |
 | Yacine-BJ | — |
@@ -372,8 +373,30 @@ antérieur à `HEAD`. Le critère de la section 4.6 reste satisfait — un commi
 à jour la production — et le résumé d'exécution du workflow l'explique noir sur blanc, pour qu'un
 correcteur ne prenne pas l'écart pour un défaut.
 
+**28/11/2026 — Une heure perdue sur un défaut de la CLI, pas du projet.** Mes requêtes ne
+renvoyaient rien et j'ai cru que la télémétrie était morte, voire que le plafond de 0,2 Go/jour
+avait coupé l'ingestion. Vérification faite, l'espace n'avait ingéré que 8,6 Mo le jour le plus
+chargé. La cause : `az monitor app-insights query` applique un `--offset` de **1 heure par
+défaut**, qui s'intersecte avec le filtre temporel de la requête. Un `ago(5d)` dans le KQL ne
+sert à rien sans `--offset 5d`. Avec la bonne fenêtre, tout était là depuis le début, y compris
+les deux métriques personnalisées.
+
+**28/11/2026 — L'alerte est déclenchée par le vrai chemin d'échec du projet.** Seuil fixé à
+`Count > 3` sur les exceptions, fenêtre de 15 min. Ce n'est pas arbitraire : un fichier empoisonné
+produit exactement 5 exceptions, le worker réessayant 5 fois. Déclenchée en déposant
+`poison_alerte.csv` dans `input/` — 7 exceptions relevées sur la fenêtre, et la cause vérifiée
+dans les détails : `ValueError: poison_alerte.csv ligne 1 refusee par l'API (422)`. Les quatre
+essais portaient le même identifiant d'idempotence `af981177…`, et le message a fini en file
+poison. Rien n'a été simulé.
+
+**28/11/2026 — L'API s'appelait « unknown_service:python ».** La requête 3 l'a rendu visible : la
+télémétrie de l'API n'était attachée à aucun nom de service, ce qui rend les requêtes illisibles
+dès qu'on croise plusieurs composants. `OTEL_SERVICE_NAME=api-cropyield` ajouté à `deploy.yml` et
+à `infra/02-api.yaml`.
+
 ## Prochaines étapes
 
-- Section 4.5 : 2 métriques personnalisées, 1 alerte déclenchée, 3 requêtes KQL.
+- Captures d'écran des 3 requêtes KQL dans le portail (exigées par le livrable L2).
+- Section 4.7 : rapport de coûts d'une page, puis preuve de suppression après la soutenance.
 - Capture d'écran des réplicas revenus à 0 (section 4.2), après un temps sans trafic.
 - Répartir les parties entre les 5 membres et confirmer l'effectif auprès de l'enseignante.

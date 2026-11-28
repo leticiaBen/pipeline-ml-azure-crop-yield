@@ -164,9 +164,13 @@ jobs:
         # GIT_SHA est pose en meme temps que l'image : c'est ce qui rend le
         # deploiement verifiable par GET /version.
         run: |
+          # OTEL_SERVICE_NAME nomme l'API dans la telemetrie. Sans lui, elle
+          # apparait sous « unknown_service:python » dans toutes les requetes
+          # KQL, ce qui rend les resultats illisibles des qu'on croise
+          # plusieurs composants.
           az containerapp update -n "$APP" -g "$RG" \
             --image "${IMAGE}:${SHA}" \
-            --set-env-vars "GIT_SHA=${SHA}" \
+            --set-env-vars "GIT_SHA=${SHA}" "OTEL_SERVICE_NAME=api-cropyield" \
             -o none
           echo "Revision active :"
           az containerapp revision list -n "$APP" -g "$RG" \
