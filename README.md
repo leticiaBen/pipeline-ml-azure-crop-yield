@@ -658,6 +658,8 @@ customMetrics
 2026-11-25 14:00       51
 ```
 
+![Inférences par heure](docs/captures/kql-1-inferences-par-heure.jpg)
+
 **2. Les 5 fichiers les plus lents**
 
 ```kusto
@@ -674,6 +676,8 @@ batch_002.csv      509 ms   25 lignes
 batch_003.csv      434 ms   25 lignes
 batch_004.csv      391 ms   25 lignes
 ```
+
+![Les 5 fichiers les plus lents](docs/captures/kql-2-fichiers-les-plus-lents.jpg)
 
 **3. Répartition des codes HTTP**
 
@@ -694,7 +698,9 @@ requests
 404  GET /favicon.ico    1
 ```
 
-Les **13 réponses 422** sont le chemin empoisonné rendu visible : la validation Pydantic refuse
+![Répartition des codes HTTP](docs/captures/kql-3-codes-http.jpg)
+
+Les **422** sont le chemin empoisonné rendu visible : la validation Pydantic refuse
 la pluviométrie négative, le worker réessaie, puis le message part en file `-poison`.
 
 ### L'alerte
@@ -716,6 +722,16 @@ exacte dans les détails :
 ```
 ValueError: poison_alerte.csv ligne 1 refusee par l'API (422)
 ```
+
+![Alerte déclenchée](docs/captures/alerte-declenchee.jpg)
+
+Relevé dans le portail : `alerte-erreurs-pipeline`, gravité **2 - Avertissement**, ressource
+`appi-cropyield`, déclenchée le **28/11/2026 à 21:32**, puis repassée à *Résolu* lorsque les
+exceptions sont sorties de la fenêtre de 15 minutes.
+
+> Pour la retrouver dans le portail, il faut **retirer le filtre « Condition d'alerte :
+> Déclenché »**, actif par défaut : une alerte résolue n'y apparaît pas, et la liste affiche
+> « Aucune alerte trouvée » alors que la règle s'est bien déclenchée.
 
 > **Piège de la CLI, à connaître** : `az monitor app-insights query` applique un `--offset` de
 > **1 heure par défaut**, qui s'intersecte avec le filtre temporel de la requête. Un `ago(5d)`
@@ -775,8 +791,24 @@ Un membre détient l'**abonnement d'intégration** (celui qui porte l'enveloppe 
 autres travaillent en local avec Docker, Azure Functions Core Tools et Azurite, et déploient
 par la CI/CD sans accès Azure personnel.
 
-## 11. Budget
+## 11. Coûts
 
-Enveloppe maximale : **25 $** sur le crédit de l'abonnement d'intégration (coût réel visé : < 5 $).
-Étiquettes `projet=dscc` et `equipe=<nom>` sur le groupe de ressources, budget avec alertes à
-20, 50 et 80 %. Rapport de coûts dans `docs/`.
+Rapport complet : [`docs/rapport-couts.md`](docs/rapport-couts.md).
+
+**Coût réel : 0,0374 €** pour une enveloppe de 25 $, soit **0,13 %** du budget.
+
+![Analyse du coût](docs/captures/couts.jpg)
+
+| Service | Coût |
+|---|---|
+| Azure Container Apps | 0,0197 € |
+| Storage | 0,0127 € |
+| Azure Monitor | 0,0050 € |
+| Cosmos DB, Functions, Event Grid, Log Analytics, Bandwidth | 0,0000 € |
+
+Groupe de ressources étiqueté `projet=dscc` et `equipe=cropyield`, budget de 25 $ avec alertes à
+20, 50 et 80 %, toutes actives et jamais déclenchées.
+
+La décision la plus structurante pour la facture a été de publier l'image sur **GitHub Container
+Registry** plutôt que sur un ACR Basic à ≈0,17 $/jour : sur 15 jours, cela aurait représenté
+**≈2,50 $**, soit plus de soixante fois le coût total réel du projet.

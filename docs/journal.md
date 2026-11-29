@@ -25,13 +25,15 @@ Une ligne par séance de travail. Les durées sont à ajuster par chaque membre.
 | 25/11/2026 | leticiaBen | Section 4.4 : agrégat par culture dans Cosmos, page du tableau de bord, dépôt dans `$web`, vérification dans un navigateur | 1h10 | Empreinte SRI fausse, et `hidden` neutralisé par `display: flex` |
 | 25/11/2026 | leticiaBen | `deploy.yml` : job de décision, les commits de documentation ne déclenchent plus d'approbation | 0h20 | — |
 | 28/11/2026 | leticiaBen | Section 4.5 : groupe d'actions, alerte sur les exceptions, déclenchement volontaire, 3 requêtes KQL éprouvées | 1h00 | `--offset` par défaut d'une heure sur `az monitor app-insights query` |
+| 29/11/2026 | leticiaBen | Captures des 3 requêtes KQL et de l'alerte déclenchée dans le portail | 0h40 | Filtre « Condition d'alerte : Déclenché » actif par défaut, qui masque les alertes résolues |
+| 29/11/2026 | leticiaBen | Section 4.7 : rapport de coûts, relevé Cost Management, capture | 0h30 | Les étiquettes d'un groupe ne sont pas propagées aux enregistrements de coût |
 | 24/11/2026 | leticiaBen | Changement de sujet : passage de la classification de commentaires YouTube à la prédiction du rendement agricole. Lecture de l'énoncé, recadrage du dépôt, passage en public, renommage, environnement `production`, correction du `.gitignore`, réécriture des README | 0h45 | `.gitignore` ignorait `*.joblib`, ce qui empêchait de commiter le modèle versionné attendu par le livrable L1 |
 
 ## Total par membre
 
 | Membre | Total |
 |---|---|
-| leticiaBen | 15h30 |
+| leticiaBen | 16h40 |
 | NourMontacer01 | — |
 | Essid01 | — |
 | Yacine-BJ | — |
@@ -394,9 +396,31 @@ télémétrie de l'API n'était attachée à aucun nom de service, ce qui rend l
 dès qu'on croise plusieurs composants. `OTEL_SERVICE_NAME=api-cropyield` ajouté à `deploy.yml` et
 à `infra/02-api.yaml`.
 
+**29/11/2026 — L'alerte s'était bien déclenchée, le portail la cachait.** La liste des alertes
+affichait « Aucune alerte trouvée » sur 24 h, puis sur 7 jours. Deux filtres s'additionnaient :
+la fenêtre temporelle par défaut de 24 h, et surtout **« Condition d'alerte : Déclenché »**,
+actif par défaut et replié sous « Plus (2) ». Notre alerte étant passée à *Résolu* une fois les
+exceptions sorties de la fenêtre, elle disparaissait de la vue. Une fois ce filtre retiré :
+`alerte-erreurs-pipeline`, gravité 2, déclenchée le 28/11 à 21:32. À savoir le jour de la
+soutenance, pour ne pas chercher en direct.
+
+**29/11/2026 — Coût réel : 0,0374 €.** Container Apps 0,0197, Storage 0,0127, Azure Monitor
+0,0050, tout le reste à zéro grâce aux offres gratuites. Soit **0,13 %** de l'enveloppe de 25 $.
+Le choix de GitHub Container Registry plutôt qu'un ACR Basic à 0,17 $/jour explique à lui seul un
+écart de ≈2,50 $ sur 15 jours — plus de soixante fois le coût total du projet.
+
+**29/11/2026 — Le filtre par étiquette dans Cost Analysis ne fonctionne pas, et c'est normal.**
+L'énoncé demande une capture « filtrée sur l'étiquette `projet=dscc` ». Azure **ne propage pas**
+les étiquettes d'un groupe de ressources aux enregistrements de coût : seules celles posées sur
+chaque ressource individuelle y apparaissent, et le filtre renvoie « Aucun élément trouvé ». La
+capture est donc faite sur le périmètre du groupe, strictement équivalent ici, et la nuance est
+expliquée dans le rapport. Étiqueter les ressources a posteriori ne réétiquetterait pas les coûts
+déjà enregistrés.
+
 ## Prochaines étapes
 
-- Captures d'écran des 3 requêtes KQL dans le portail (exigées par le livrable L2).
-- Section 4.7 : rapport de coûts d'une page, puis preuve de suppression après la soutenance.
+- Tourner la vidéo : les 13 plans de `docs/video.md` sont tous filmables désormais.
+- Répartir les parties entre les 5 membres (colonne vide dans le README) et confirmer l'effectif.
+- Après la soutenance : `az group delete`, puis captures de `az group exists` et `az group list`.
 - Capture d'écran des réplicas revenus à 0 (section 4.2), après un temps sans trafic.
 - Répartir les parties entre les 5 membres et confirmer l'effectif auprès de l'enseignante.
