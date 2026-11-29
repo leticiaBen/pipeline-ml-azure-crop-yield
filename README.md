@@ -229,7 +229,46 @@ section 4.4. `--lots 100` génère de quoi alimenter le test de charge en bonus.
 
 ## 4. Déploiement pas à pas
 
-<!-- À compléter : prérequis, premier déploiement du code, abonnement Event Grid, attributions de rôles -->
+### Reproduire le déploiement depuis zéro
+
+Prérequis : Azure CLI 2.9x connecté sur l'abonnement d'intégration (`az login`), Docker pour une
+construction locale facultative, et le rôle Owner sur l'abonnement pour les attributions de rôles.
+
+L'**ordre est contraint**, chaque étape dépendant de la précédente :
+
+```bash
+# 1. Socle : groupe, Cosmos DB EN PREMIER, stockage, supervision, Container Apps, identité, budget
+bash infra/01-socle.sh
+
+# 2. Application Container Apps servant l'API (le YAML porte les sondes et l'échelle)
+bash infra/02-api.sh
+
+# 3. Attributions de rôles — par la propriétaire de l'abonnement, jamais par le pipeline
+bash infra/03-roles.sh
+
+# 4. Function App unique et déploiement des trois fonctions
+bash infra/04-functions.sh
+
+# 5. Abonnement Event Grid — APRÈS le déploiement du code, sinon la validation du point
+#    de terminaison échoue
+bash infra/05-eventgrid.sh
+
+# 6. Tableau de bord statique
+az storage blob upload --account-name stcropyieldpipe -c '$web' -n index.html \
+  -f web/index.html --content-type "text/html; charset=utf-8" --overwrite
+```
+
+Ensuite, côté GitHub : dépôt public, environnement `production` avec relecteurs obligatoires, et
+les trois secrets non sensibles portés par cet environnement. À partir de là, tout passe par la
+CI/CD — `git push` suffit.
+
+Trois contraintes d'ordre qui ne se devinent pas, et qui ont chacune coûté un échec sur ce projet :
+
+| Contrainte | Pourquoi |
+|---|---|
+| Cosmos DB créé **en premier** | c'est le service le plus souvent refusé faute de capacité ; il valide la région au plus tôt |
+| Supervision **avant** Container Apps | sinon la CLI crée son propre espace Log Analytics, sans plafond, hors du groupe |
+| Event Grid **après** le code des Functions | Azure valide le point de terminaison à la création de l'abonnement |
 
 ### Socle déjà déployé
 
@@ -739,7 +778,6 @@ exceptions sont sorties de la fenêtre de 15 minutes.
 > qu'aucune télémétrie n'est collectée. Cela m'a fait conclure à tort, pendant un moment, que les
 > métriques personnalisées n'arrivaient pas.
 
-<!-- À compléter : captures d'écran des 3 requêtes dans le portail Application Insights -->
 
 ## 8. Restrictions Azure for Students rencontrées
 

@@ -18,3 +18,16 @@ Ordre imposé par les contraintes Azure for Students :
    Functions (validation du point de terminaison).
 
 Étiquettes obligatoires sur le groupe de ressources : `projet=dscc`, `equipe=<nom>`.
+
+## Les scripts, dans l'ordre d'exécution
+
+| Script | Rôle |
+|---|---|
+| `01-socle.sh` | groupe étiqueté, Cosmos DB **en premier**, stockage, supervision **avant** Container Apps, environnement, identité GitHub, budget |
+| `02-api.sh` + `02-api.yaml` | application Container Apps servant l'API, définie en YAML pour porter les sondes |
+| `03-roles.sh` | attributions de rôles, par la propriétaire de l'abonnement — jamais par le pipeline |
+| `04-functions.sh` | Function App unique et déploiement des trois fonctions |
+| `05-eventgrid.sh` | abonnement Event Grid, **en dernier** : Azure valide le point de terminaison |
+
+Le déploiement courant, lui, passe par `.github/workflows/deploy.yml` en OIDC, sans secret Azure.
+Ces scripts servent à reconstruire le socle depuis zéro.
