@@ -782,7 +782,6 @@ exceptions sont sorties de la fenêtre de 15 minutes.
 | **Encodage des messages de file** | Le message atteint `maxDequeueCount` en 6 secondes et part en file poison **sans aucune trace du worker** | Le déclencheur Functions attend du **Base64** (`QueuesOptions.MessageEncoding`, visible dans les traces de démarrage), alors que le SDK `azure-storage-queue` n'encode rien par défaut. La liaison échoue avant le code utilisateur, d'où l'absence de trace. Corrigé par `TextBase64EncodePolicy` côté dispatcher. |
 | **Nom du paramètre d'une fonction HTTP** | `0 functions loaded`, et un déploiement annoncé comme réussi | `@app.route` n'accepte pas d'`arg_name`, contrairement à `event_grid_trigger` et `queue_trigger` : le paramètre **doit** s'appeler `req`. Et cette seule erreur fait échouer l'indexation des **trois** fonctions. Cause visible uniquement dans Application Insights : `FunctionLoadError`. |
 | **`workflow_run` et le code récupéré** | `cp: cannot stat 'functions/function_app.py': No such file or directory` | Le job n'avait aucun `checkout` : ses premières étapes n'appelaient que `az` et `curl`. Ajouté — avec `ref:` **explicite** sur `workflow_run.head_sha`, car sur cet événement `actions/checkout` récupère par défaut la pointe de la branche et non le commit déclencheur. Un garde-fou compare désormais `git rev-parse HEAD` au SHA attendu. |
-| *à compléter au fil du projet* | | |
 
 ## 9. Structure du dépôt
 
