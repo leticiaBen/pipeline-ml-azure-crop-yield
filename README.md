@@ -12,21 +12,9 @@ supervisé, déployé automatiquement depuis GitHub et reste sous les 25 $ de bu
 
 ## 1. Architecture
 
-<!-- À compléter : schéma d'architecture (docs/architecture.png) -->
+![Architecture du pipeline](docs/architecture.svg)
 
-```
-Blob input/ → Event Grid → Function dispatcher → Storage Queue ─┐
-                                 │ (invalide)                   │ (+ file -poison)
-                                 ↓                              ↓
-                          Blob rejected/                 Function worker
-                                                                │
-                                           ┌────────────────────┼────────────────────┐
-                                           ↓                    ↓                    ↓
-                                  API ML (Container Apps)  Blob output/        Cosmos DB
-                                     POST /predict                                   │
-                                                                                      ↓
-                                                        Function HTTP /api/recent → Dashboard ($web)
-```
+
 
 Transverse : Application Insights (OpenTelemetry), GitHub Actions (CI/CD), identité managée, budget et alertes.
 
