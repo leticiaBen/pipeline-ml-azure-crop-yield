@@ -753,8 +753,9 @@ ValueError: poison_alerte.csv ligne 1 refusee par l'API (422)
 ![Alerte déclenchée](docs/captures/alerte-declenchee.jpg)
 
 Relevé dans le portail : `alerte-erreurs-pipeline`, gravité **2 - Avertissement**, ressource
-`appi-cropyield`, déclenchée le **28/11/2026 à 21:32**, puis repassée à *Résolu* lorsque les
-exceptions sont sorties de la fenêtre de 15 minutes.
+`appi-cropyield`, état **Déclenché**, le **30/11/2026 à 10:17**. Elle a été provoquée en direct
+pendant le tournage de la démonstration, en déposant un fichier empoisonné dans `input/` six
+minutes plus tôt : cinq tentatives du worker, cinq exceptions, seuil de trois dépassé.
 
 > Pour la retrouver dans le portail, il faut **retirer le filtre « Condition d'alerte :
 > Déclenché »**, actif par défaut : une alerte résolue n'y apparaît pas, et la liste affiche
@@ -820,7 +821,7 @@ par la CI/CD sans accès Azure personnel.
 
 Rapport complet : [`docs/rapport-couts.md`](docs/rapport-couts.md).
 
-**Coût réel : 0,0374 €** pour une enveloppe de 25 $, soit **0,13 %** du budget.
+**Coût réel : 0,05 €** pour une enveloppe de 25 $, soit **0,2 %** du budget — prévision de fin de mois à 0,06 €.
 
 ![Analyse du coût](docs/captures/couts.jpg)
 
