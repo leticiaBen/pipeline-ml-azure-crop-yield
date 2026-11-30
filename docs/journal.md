@@ -27,13 +27,14 @@ Une ligne par séance de travail. Les durées sont à ajuster par chaque membre.
 | 28/11/2026 | leticiaBen | Section 4.5 : groupe d'actions, alerte sur les exceptions, déclenchement volontaire, 3 requêtes KQL éprouvées | 1h00 | `--offset` par défaut d'une heure sur `az monitor app-insights query` |
 | 29/11/2026 | leticiaBen | Captures des 3 requêtes KQL et de l'alerte déclenchée dans le portail | 0h40 | Filtre « Condition d'alerte : Déclenché » actif par défaut, qui masque les alertes résolues |
 | 29/11/2026 | leticiaBen | Section 4.7 : rapport de coûts, relevé Cost Management, capture | 0h30 | Les étiquettes d'un groupe ne sont pas propagées aux enregistrements de coût |
+| 30/11/2026 | leticiaBen | Schéma d'architecture en SVG, script de narration et fichier de commandes pour la vidéo | 0h50 | — |
 | 24/11/2026 | leticiaBen | Changement de sujet : passage de la classification de commentaires YouTube à la prédiction du rendement agricole. Lecture de l'énoncé, recadrage du dépôt, passage en public, renommage, environnement `production`, correction du `.gitignore`, réécriture des README | 0h45 | `.gitignore` ignorait `*.joblib`, ce qui empêchait de commiter le modèle versionné attendu par le livrable L1 |
 
 ## Total par membre
 
 | Membre | Total |
 |---|---|
-| leticiaBen | 16h40 |
+| leticiaBen | 17h30 |
 | NourMontacer01 | — |
 | Essid01 | — |
 | Yacine-BJ | — |

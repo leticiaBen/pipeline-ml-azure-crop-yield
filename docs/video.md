@@ -1,5 +1,10 @@
 # Plan de tournage — livrable L5
 
+> **Le texte à dire, mot à mot, est dans [`video-script.md`](video-script.md).**
+> Les commandes à coller sont dans [`video-commandes.sh`](video-commandes.sh).
+> Ce fichier-ci ne garde que la liste des plans et leur état.
+
+
 **5 minutes maximum.** L'énoncé exige de montrer : la CI/CD en train de déployer, le dépôt d'un
 fichier valide puis d'un fichier invalide, le tableau de bord mis à jour, Application Insights et
 l'alerte.
