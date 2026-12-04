@@ -8,6 +8,9 @@ Un fichier CSV déposé dans Blob Storage est validé, mis en file d'attente, en
 conteneurisée, puis son résultat est stocké et affiché dans un tableau de bord. L'ensemble est
 supervisé, déployé automatiquement depuis GitHub et reste sous les 25 $ de budget.
 
+**Rapport écrit** : [`docs/rapport.pdf`](docs/rapport.pdf) — 10 pages.
+**Démonstration vidéo** : [`docs/demonstration.mp4`](docs/demonstration.mp4) — 3 min 53.
+
 ---
 
 ## 1. Architecture
@@ -485,18 +488,23 @@ donc une révision neuve et un vrai `pull`.
 
 ## 5. Exemple d'appel
 
-L'API n'est pas encore déployée ; les exemples ci-dessous viennent de l'image Docker exécutée en
-local, et seront repris tels quels avec l'URL publique une fois Container Apps en place.
+L'API est en production sur Container Apps. Les appels ci-dessous sont reproductibles tels quels.
 
 ```bash
-curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" \
+API=https://api-cropyield.calmmoss-a33fdd9d.francecentral.azurecontainerapps.io
+
+curl -X POST $API/predict -H "Content-Type: application/json" \
   -d '{"Area":"France","Item":"Potatoes","Year":2012,
        "average_rain_fall_mm_per_year":867,"pesticides_tonnes":72000,"avg_temp":11.2}'
 ```
 
 ```json
-{"predicted_yield_hg_ha": 410147.94, "model_version": "1.0.0", "inference_ms": 3.77}
+{"predicted_yield_hg_ha": 410147.94, "model_version": "1.0.0", "inference_ms": 61.64}
 ```
+
+L'`inference_ms` de 61,64 ms est celle du **premier appel après réveil** : l'application
+redescend à zéro réplica entre deux sollicitations. Les appels suivants retombent sous 10 ms,
+et la médiane relevée sur le jeu de test est de 9,35 ms.
 
 Les quatre points de terminaison, relevés sur le conteneur :
 
@@ -622,7 +630,7 @@ Les exceptions du worker ne sont **pas rattrapées**, volontairement : c'est le 
 les échecs. Un `try/except` bien intentionné désactiverait tout le mécanisme de reprise.
 
 
-## 6bis. Tableau de bord
+## 7. Tableau de bord
 
 ![Tableau de bord](docs/captures/tableau-de-bord.jpg)
 
@@ -646,7 +654,7 @@ Détail du [`web/README.md`](web/README.md) : deux bugs n'ont été trouvés qu'
 dans un navigateur — une empreinte SRI fausse qui supprimait tous les graphiques, et un attribut
 `hidden` neutralisé par une règle `display: flex`.
 
-## 7. Observabilité
+## 8. Observabilité
 
 Un espace **Log Analytics** `log-cropyield`, plafonné à **0,2 Go/jour**, et une ressource
 **Application Insights** `appi-cropyield` adossée à cet espace — tous deux créés explicitement
@@ -768,7 +776,7 @@ minutes plus tôt : cinq tentatives du worker, cinq exceptions, seuil de trois d
 > métriques personnalisées n'arrivaient pas.
 
 
-## 8. Restrictions Azure for Students rencontrées
+## 9. Restrictions Azure for Students rencontrées
 
 | Restriction | Ce que nous avons vu | Solution appliquée |
 |---|---|---|
@@ -784,7 +792,7 @@ minutes plus tôt : cinq tentatives du worker, cinq exceptions, seuil de trois d
 | **Nom du paramètre d'une fonction HTTP** | `0 functions loaded`, et un déploiement annoncé comme réussi | `@app.route` n'accepte pas d'`arg_name`, contrairement à `event_grid_trigger` et `queue_trigger` : le paramètre **doit** s'appeler `req`. Et cette seule erreur fait échouer l'indexation des **trois** fonctions. Cause visible uniquement dans Application Insights : `FunctionLoadError`. |
 | **`workflow_run` et le code récupéré** | `cp: cannot stat 'functions/function_app.py': No such file or directory` | Le job n'avait aucun `checkout` : ses premières étapes n'appelaient que `az` et `curl`. Ajouté — avec `ref:` **explicite** sur `workflow_run.head_sha`, car sur cet événement `actions/checkout` récupère par défaut la pointe de la branche et non le commit déclencheur. Un garde-fou compare désormais `git rev-parse HEAD` au SHA attendu. |
 
-## 9. Structure du dépôt
+## 10. Structure du dépôt
 
 | Dossier | Contenu |
 |---|---|
@@ -796,7 +804,7 @@ minutes plus tôt : cinq tentatives du worker, cinq exceptions, seuil de trois d
 | `docs/` | Rapport écrit, schéma d'architecture, captures, journal de temps, vidéo |
 | `.github/workflows/` | `ci.yml` (lint, tests, image GHCR), `deploy.yml` (OIDC → Azure) |
 
-## 10. Équipe
+## 11. Équipe
 
 Cinq membres. L'énoncé prévoit des équipes de 3 (recommandé) ou 4 : effectif à confirmer
 auprès de l'enseignante.
@@ -817,7 +825,7 @@ Un membre détient l'**abonnement d'intégration** (celui qui porte l'enveloppe 
 autres travaillent en local avec Docker, Azure Functions Core Tools et Azurite, et déploient
 par la CI/CD sans accès Azure personnel.
 
-## 11. Coûts
+## 12. Coûts
 
 Détail complet dans le rapport : [`docs/rapport.pdf`](docs/rapport.pdf), section 8.
 
