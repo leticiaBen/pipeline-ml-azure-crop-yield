@@ -214,8 +214,8 @@ déposer dans `input/` pour la démonstration :
 | `samples/poison/` | pluviométrie à −500 mm | 422 de l'API, 5 tentatives, file `-poison` |
 
 Le rendement réel est conservé dans les lots valides : l'API l'ignore, mais le worker peut le
-stocker, ce qui permet au tableau de bord de tracer la courbe « prédit contre réel » de la
-section 4.4. `--lots 100` génère de quoi alimenter le test de charge en bonus.
+stocker, ce qui permet au tableau de bord de tracer la courbe « prédit contre réel ».
+`--lots 100` génère de quoi alimenter un test de charge.
 
 ## 4. Déploiement pas à pas
 
@@ -378,8 +378,8 @@ dans le registre, et n'en a pas besoin.
 
 ### Le paquet GHCR est public, et vérifié
 
-Container Apps pourra donc le tirer **sans aucun identifiant**, ce qui évite le secret de
-registre qu'aurait imposé un paquet privé (section 6 de l'énoncé).
+Container Apps peut donc le tirer **sans aucun identifiant**, ce qui évite le secret de
+registre qu'aurait imposé un paquet privé.
 
 Vérifié non pas dans l'interface, mais par une requête **anonyme** au registre — exactement ce
 que fera Container Apps :
@@ -802,9 +802,6 @@ minutes plus tôt : cinq tentatives du worker, cinq exceptions, seuil de trois d
 | `.github/workflows/` | `ci.yml` (lint, tests, image GHCR), `deploy.yml` (OIDC → Azure) |
 
 ## 11. Équipe
-
-Cinq membres. L'énoncé prévoit des équipes de 3 (recommandé) ou 4 : effectif à confirmer
-auprès de l'enseignante.
 
 | Membre | Compte GitHub |
 |---|---|
