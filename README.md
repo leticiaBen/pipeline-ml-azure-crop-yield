@@ -10,16 +10,6 @@ supervisé, déployé automatiquement depuis GitHub et reste sous les 25 $ de bu
 
 ---
 
-## Présentation du projet
-
-[Voir la présentation du projet](docs/presentation.mp4) — 7 min 44 : le projet, la problématique,
-le modèle et sa construction, puis la démarche sur Azure. Narration et minutage dans
-[docs/presentation-script.md](docs/presentation-script.md).
-
-Le **rapport écrit** complet est dans [docs/rapport.pdf](docs/rapport.pdf) (10 pages).
-
----
-
 ## 1. Architecture
 
 ![Architecture du pipeline](docs/architecture.svg)
@@ -811,13 +801,13 @@ minutes plus tôt : cinq tentatives du worker, cinq exceptions, seuil de trois d
 Cinq membres. L'énoncé prévoit des équipes de 3 (recommandé) ou 4 : effectif à confirmer
 auprès de l'enseignante.
 
-| Membre | Partie présentée en soutenance |
+| Membre | Compte GitHub |
 |---|---|
-| [@leticiaBen](https://github.com/leticiaBen) | *à répartir* |
-| [@NourMontacer01](https://github.com/NourMontacer01) | *à répartir* |
-| [@Essid01](https://github.com/Essid01) | *à répartir* |
-| [@Yacine-BJ](https://github.com/Yacine-BJ) | *à répartir* |
-| [@hibabouchaala](https://github.com/hibabouchaala) | *à répartir* |
+| Liticia Lina Benafla | [@leticiaBen](https://github.com/leticiaBen) |
+| Yacine Ben Jedidia | [@Yacine-BJ](https://github.com/Yacine-BJ) |
+| Mohamed Amine Essid | [@Essid01](https://github.com/Essid01) |
+| Nour Montacer | [@NourMontacer01](https://github.com/NourMontacer01) |
+| Hiba Bouchaala | [@hibabouchaala](https://github.com/hibabouchaala) |
 
 Les cinq sont relecteurs de l'environnement `production` : un déploiement vers Azure doit être
 approuvé par un membre **autre** que l'auteur du commit (`prevent_self_review`), et les
