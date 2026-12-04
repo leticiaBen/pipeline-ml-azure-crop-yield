@@ -793,7 +793,7 @@ minutes plus tôt : cinq tentatives du worker, cinq exceptions, seuil de trois d
 | `functions/` | `function_app.py` (dispatcher, worker, recent), `host.json`, `requirements.txt` |
 | `web/` | Tableau de bord statique (HTML/JS + Chart.js) |
 | `infra/` | Script `az` commenté de création du socle |
-| `docs/` | Schéma d'architecture, captures, rapport de coûts, journal de temps |
+| `docs/` | Rapport écrit, schéma d'architecture, captures, journal de temps, vidéo |
 | `.github/workflows/` | `ci.yml` (lint, tests, image GHCR), `deploy.yml` (OIDC → Azure) |
 
 ## 10. Équipe
@@ -819,7 +819,7 @@ par la CI/CD sans accès Azure personnel.
 
 ## 11. Coûts
 
-Rapport complet : [`docs/rapport-couts.md`](docs/rapport-couts.md).
+Détail complet dans le rapport : [`docs/rapport.pdf`](docs/rapport.pdf), section 8.
 
 **Coût réel : 0,05 €** pour une enveloppe de 25 $, soit **0,2 %** du budget — prévision de fin de mois à 0,06 €.
 
