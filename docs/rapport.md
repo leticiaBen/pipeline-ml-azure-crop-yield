@@ -2,6 +2,8 @@
 
 ### Prédiction du rendement agricole
 
+**Liticia Lina Benafla · Yacine Ben Jedidia · Mohamed Amine Essid · Nour Montacer · Hiba Bouchaala**
+
 **ECE Paris — Systèmes distribués et IA**
 Rapport de projet de synthèse — décembre 2026
 Dépôt : github.com/leticiaBen/pipeline-ml-azure-crop-yield
