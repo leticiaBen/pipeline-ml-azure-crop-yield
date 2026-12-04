@@ -8,8 +8,7 @@ Un fichier CSV déposé dans Blob Storage est validé, mis en file d'attente, en
 conteneurisée, puis son résultat est stocké et affiché dans un tableau de bord. L'ensemble est
 supervisé, déployé automatiquement depuis GitHub et reste sous les 25 $ de budget.
 
-**Rapport écrit** : [`docs/rapport.pdf`](docs/rapport.pdf) — 10 pages.
-**Démonstration vidéo** : [`docs/demonstration.mp4`](docs/demonstration.mp4) — 3 min 53.
+**Rapport écrit** : [`docs/rapport.pdf`](docs/rapport.pdf) (10 pages).
 
 ---
 
