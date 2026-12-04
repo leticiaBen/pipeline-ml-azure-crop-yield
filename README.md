@@ -191,8 +191,7 @@ terre, parmi les trois plus hauts rendements — perdent moins d'un point. Un mo
 sur les dix cultures vaut mieux qu'un spécialiste de la pomme de terre à la note globale
 flatteuse.
 
-À noter : les deux variantes écrasent largement la référence naïve (RMSE 61 468), donc
-l'exigence de la section 4.1 est satisfaite dans les deux cas.
+Les deux variantes écrasent largement la référence naïve, dont la RMSE est de 61 468.
 
 ### Reproduire l'entraînement
 
@@ -324,9 +323,9 @@ Trois identifiants, enregistrés **sur l'environnement `production`** et non à 
 | `AZURE_TENANT_ID` | tenant de l'abonnement |
 | `AZURE_SUBSCRIPTION_ID` | abonnement d'intégration |
 
-Ce sont des identifiants non sensibles, comme l'autorise la section 4.6 : l'authentification se
-fait par OIDC, donc aucun mot de passe, aucune clé, aucune chaîne de connexion ne transite ni ne
-séjourne dans GitHub. Le dépôt n'a **aucun secret à l'échelle du dépôt** — les portées
+Ce sont des identifiants non sensibles. L'authentification se fait par OIDC : aucun mot de
+passe, aucune clé, aucune chaîne de connexion ne transite ni ne séjourne dans GitHub. Le dépôt
+n'a **aucun secret à l'échelle du dépôt** — les portées
 d'environnement font que seul un job déclarant `environment: production` peut les lire, ce qui
 double la porte d'approbation d'une porte de visibilité. `ci.yml` n'y a pas accès, et n'en a pas
 besoin.
@@ -345,15 +344,14 @@ aucun coût et aucun quota en jeu.
 L'image est construite avec `load` et non `push` : elle reste locale au runner le temps des
 contrôles et **n'est publiée qu'une fois validée**.
 
-**Trois garde-fous automatisés**, pour que les exigences de l'énoncé soient vérifiées par la
-machine et non par la mémoire :
+L'image est contrôlée par la machine avant d'être publiée, pas de mémoire :
 
 | Contrôle | Seuil | Relevé par la CI |
 |---|---|---|
 | Taille du système de fichiers de l'image | < 500 Mo | 348 Mo |
 | Utilisateur du conteneur | non root | `uid=10001` |
-| Label `org.opencontainers.image.source` | l'URL du dépôt | conforme |
-| Label `org.opencontainers.image.revision` | le SHA du commit | conforme |
+| Label `org.opencontainers.image.source` | l'URL du dépôt | présent |
+| Label `org.opencontainers.image.revision` | le SHA du commit | présent |
 | Test de fumée : `/health` | 200 | 200 |
 | Test de fumée : `/predict` | 200 | `410147.94` hg/ha en 51,65 ms |
 | Test de fumée : pluviométrie négative | 422 | 422 |
@@ -433,8 +431,8 @@ Le filtre retient `api/`, `model/`, `functions/` et `deploy.yml` lui-même, en e
 change pas l'image. Un déclenchement manuel (`workflow_dispatch`) passe outre le filtre.
 
 Conséquence assumée : après un commit de documentation, `GET /version` renvoie un commit
-antérieur à `HEAD`. Le critère de la section 4.6 reste satisfait — un commit **de code** sur
-`main` met bien à jour la production — et le résumé d'exécution l'explique explicitement.
+antérieur à `HEAD`. Un commit **de code** sur `main`, lui, met bien à jour la production, et le
+résumé d'exécution l'indique.
 
 | Étape | Rôle |
 |---|---|
@@ -474,9 +472,8 @@ d'approbation à 5 relecteurs, et le contexte du sujet fédéré OIDC. Sans cett
 | `POST /predict` | `410147.94` hg/ha en 9,32 ms |
 | Pluviométrie négative | 422 |
 
-Le champ `commit` de `/version` correspond exactement au SHA déployé : c'est le « Terminé quand »
-de la section 4.6, **vérifié automatiquement par le workflow lui-même**, qui échoue si l'API sert
-encore une version antérieure.
+Le champ `commit` de `/version` correspond exactement au SHA déployé. Le workflow le vérifie
+lui-même et échoue si l'API sert encore une version antérieure.
 
 #### Pourquoi déployer par SHA et non par étiquette
 
@@ -647,8 +644,8 @@ un CORS limité à l'origine de ce site. Actualisation toutes les 30 s, et au re
 | Graphique 2 | rendement moyen par culture, 9 cultures sur la capture |
 | Tableau | 20 dernières inférences, écart en rouge au-delà de 10 % |
 
-Le « Terminé quand » de la section 4.4 est atteint : `batch_004.csv` déposé dans `input/` est
-apparu dans le tableau de bord **sans aucune action manuelle**.
+`batch_004.csv`, déposé dans `input/`, est apparu dans le tableau de bord **sans aucune action
+manuelle**.
 
 Détail du [`web/README.md`](web/README.md) : deux bugs n'ont été trouvés qu'en ouvrant la page
 dans un navigateur — une empreinte SRI fausse qui supprimait tous les graphiques, et un attribut
