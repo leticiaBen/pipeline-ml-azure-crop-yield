@@ -12,7 +12,7 @@ supervisé, déployé automatiquement depuis GitHub et reste sous les 25 $ de bu
 
 ## Présentation du projet
 
-<video src="https://github.com/leticiaBen/pipeline-ml-azure-crop-yield/raw/main/docs/presentation.mp4" controls muted width="860"></video>
+[![Présentation du projet](docs/presentation-poster.png)](docs/presentation.mp4)
 
 7 min 44 — le projet, la problématique, le modèle et sa construction, puis la démarche sur Azure.
 Narration et minutage dans [docs/presentation-script.md](docs/presentation-script.md).
